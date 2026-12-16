@@ -1,0 +1,23 @@
+# Render blueprint for MilteHain.
+# One web service, no build step and no dependencies to install.
+# PORT is provided by Render automatically; server.js reads process.env.PORT.
+services:
+  - type: web
+    name: miltehain
+    runtime: node
+    plan: free
+    buildCommand: echo "No build step needed"
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      # File-backed meetup storage. Works on a single instance, but Render's
+      # free disk is ephemeral: meetups are lost on redeploy/restart.
+      - key: DATA_FILE
+        value: /tmp/miltehain-meetups.json
+      # Optional but recommended: set these two (from a free Upstash Redis
+      # database) and meetups persist across restarts and redeploys.
+      # Leave them unset to use DATA_FILE above.
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
